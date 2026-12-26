@@ -6,61 +6,113 @@
   <title>Apple of Fortune — Simulateur Spectacle</title>
   <style>
     :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --border: #1e293b;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --gold: #f59e0b;
+      --bg: #060d1b;
+      --panel: #0c1830;
+      --border: #1a3154;
+      --accent: #2589ff;
+      --green: #21c779;
+      --red: #f04b5a;
+      --gold: #f2b63d;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #9aabc4;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #111c36 0%, var(--bg) 65%);
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(24, 85, 174, 0.48), transparent 48%),
+        linear-gradient(180deg, #09152b 0%, var(--bg) 58%, #040812 100%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px;
+      padding: 24px 14px;
     }
     .app {
       width: 100%;
-      max-width: 440px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: 0 0 40px rgba(56, 189, 248, 0.12);
+      max-width: 520px;
+      background: linear-gradient(160deg, rgba(14, 29, 54, 0.98), rgba(7, 15, 29, 0.98));
+      border: 1px solid rgba(55, 127, 224, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), 0 0 36px rgba(25, 102, 210, 0.12);
       position: relative;
       overflow: hidden;
+    }
+    .brandbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(154, 171, 196, 0.14);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #287df0, #12458e);
+      box-shadow: inset 0 1px rgba(255, 255, 255, 0.22), 0 5px 16px rgba(20, 102, 224, 0.3);
+      font-size: 20px;
+    }
+    .brand-name {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+    }
+    .brand-subtitle {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .demo-tag {
+      flex: 0 0 auto;
+      border: 1px solid rgba(242, 182, 61, 0.35);
+      border-radius: 999px;
+      padding: 6px 9px;
+      color: #ffd779;
+      background: rgba(242, 182, 61, 0.09);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
     }
     .banner {
       text-align: center;
       font-size: 11px;
       letter-spacing: 0.6px;
       text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 6px;
-      border-radius: 10px;
-      margin-bottom: 10px;
+      color: #a9cbff;
+      background: rgba(37, 137, 255, 0.09);
+      border: 1px solid rgba(37, 137, 255, 0.2);
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 12px;
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       margin-bottom: 12px;
-      padding: 8px 12px;
-      background: #090f1d;
-      border-radius: 12px;
+      padding: 12px;
+      background: rgba(4, 10, 21, 0.72);
+      border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .header .stat-label { font-size: 11px; color: var(--muted); }
-    .header .stat-val { font-size: 16px; font-weight: 700; color: var(--gold); }
+    .header .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.6px; }
+    .header .stat-val { margin-top: 3px; font-size: 18px; font-weight: 800; color: var(--gold); }
     .controls-top {
       display: flex;
       gap: 8px;
@@ -70,10 +122,10 @@
       flex: 1;
       display: flex;
       align-items: center;
-      background: #090f1d;
+      background: rgba(4, 10, 21, 0.72);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 4px 8px;
+      border-radius: 8px;
+      padding: 5px 10px;
     }
     .bet-box span { font-size: 12px; color: var(--muted); margin-right: 6px; }
     .bet-box input {
@@ -101,8 +153,8 @@
       transition: all 0.25s ease;
     }
     .row.active {
-      background: rgba(56, 189, 248, 0.1);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+      background: rgba(37, 137, 255, 0.09);
+      box-shadow: 0 0 14px rgba(37, 137, 255, 0.14);
     }
     .mult {
       font-size: 12px;
@@ -110,7 +162,7 @@
       text-align: center;
       padding: 8px 4px;
       border-radius: 8px;
-      background: #090f1d;
+      background: rgba(4, 10, 21, 0.78);
       border: 1px solid var(--border);
       color: var(--muted);
     }
@@ -119,8 +171,8 @@
     .cell {
       aspect-ratio: 1;
       border-radius: 10px;
-      border: 1px solid #26354f;
-      background: linear-gradient(145deg, #17233a, #0e1626);
+      border: 1px solid #263c60;
+      background: linear-gradient(145deg, #172b4c, #0c1830);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -129,7 +181,7 @@
       transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       user-select: none;
     }
-    .row.active .cell:hover { transform: scale(1.06); border-color: var(--accent); }
+    .row.active .cell:hover { transform: scale(1.06); border-color: #62a8ff; }
     .cell.suggested {
       border-color: var(--gold);
       box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
@@ -175,9 +227,9 @@
     }
     button:active { transform: scale(0.96); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-play { background: linear-gradient(90deg, #0284c7, #38bdf8); grid-column: span 2; }
-    .btn-bot { background: linear-gradient(90deg, #d97706, #f59e0b); color: #090f1d; }
-    .btn-cash { background: linear-gradient(90deg, #16a34a, #22c55e); color: #052e16; }
+    .btn-play { background: linear-gradient(100deg, #1769d2, #2f91ff); grid-column: span 2; }
+    .btn-bot { background: linear-gradient(100deg, #db9a23, #f2bd4c); color: #172033; }
+    .btn-cash { background: linear-gradient(100deg, #14a968, #25d184); color: #062c1b; }
     .status {
       text-align: center;
       font-size: 13px;
@@ -189,12 +241,19 @@
     .history {
       font-size: 11px;
       color: var(--muted);
-      background: #090f1d;
-      border-radius: 10px;
+      background: rgba(4, 10, 21, 0.72);
+      border-radius: 8px;
       padding: 8px;
       border: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
+    }
+    @media (max-width: 380px) {
+      body { padding: 10px 8px; }
+      .app { padding: 12px; }
+      .row { grid-template-columns: 54px repeat(5, 1fr); gap: 4px; }
+      .cell { border-radius: 7px; font-size: 17px; }
+      .demo-tag { padding: 5px 7px; font-size: 9px; }
     }
     #confetti {
       position: fixed;
@@ -207,6 +266,16 @@
 <body>
   <canvas id="confetti"></canvas>
   <div class="app" id="app">
+    <div class="brandbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🍀</div>
+        <div>
+          <div class="brand-name">FORTUNE CLUB</div>
+          <div class="brand-subtitle">Jeux de démonstration</div>
+        </div>
+      </div>
+      <div class="demo-tag">MODE DÉMO</div>
+    </div>
     <div class="banner">Simulation locale &amp; éducative — Aucun argent réel</div>
 
     <div class="header">
