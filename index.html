@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple of Fortune — Simulateur Spectacle</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #111c36 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .banner {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: #090f1d;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .header .stat-label { font-size: 11px; color: var(--muted); }
+    .header .stat-val { font-size: 16px; font-weight: 700; color: var(--gold); }
+    .controls-top {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bet-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+    .bet-box span { font-size: 12px; color: var(--muted); margin-right: 6px; }
+    .bet-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      outline: none;
+    }
+    .grid {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 64px repeat(5, 1fr);
+      gap: 6px;
+      align-items: center;
+      padding: 3px;
+      border-radius: 10px;
+      transition: all 0.25s ease;
+    }
+    .row.active {
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+    }
+    .mult {
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .row.active .mult { color: var(--accent); border-color: var(--accent); }
+    .row.passed .mult { color: var(--green); border-color: rgba(34, 197, 94, 0.4); }
+    .cell {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1px solid #26354f;
+      background: linear-gradient(145deg, #17233a, #0e1626);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+    .row.active .cell:hover { transform: scale(1.06); border-color: var(--accent); }
+    .cell.suggested {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
+      animation: pulse 0.9s infinite alternate;
+    }
+    .cell.good {
+      background: linear-gradient(145deg, rgba(34, 197, 94, 0.3), rgba(20, 83, 45, 0.6));
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+    }
+    .cell.bad {
+      background: linear-gradient(145deg, rgba(239, 68, 68, 0.3), rgba(127, 29, 29, 0.6));
+      border-color: var(--red);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+    .shake { animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-play { background: linear-gradient(90deg, #0284c7, #38bdf8); grid-column: span 2; }
+    .btn-bot { background: linear-gradient(90deg, #d97706, #f59e0b); color: #090f1d; }
+    .btn-cash { background: linear-gradient(90deg, #16a34a, #22c55e); color: #052e16; }
+    .status {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 22px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .history {
+      font-size: 11px;
+      color: var(--muted);
+      background: #090f1d;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="app" id="app">
+    <div class="banner">Simulation locale &amp; éducative — Aucun argent réel</div>
+
+    <div class="header">
+      <div>
+        <div class="stat-label">SOLDE FICTIF</div>
+        <div class="stat-val" id="balance">100.00</div>
+      </div>
+      <div style="text-align:right">
+        <div class="stat-label">GAIN POTENTIEL</div>
+        <div class="stat-val" id="potential" style="color:#22c55e">0.00</div>
+      </div>
+    </div>
+
+    <div class="controls-top">
+      <div class="bet-box">
+        <span>MISE</span>
+        <input type="number" id="betInput" value="5" min="1" step="1" />
+      </div>
+      <button class="btn-bot" id="botBtn" disabled>🤖 Scanner Bot</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="status" id="status">Lance une partie pour commencer.</div>
+
+    <div class="actions">
+      <button class="btn-play" id="startBtn">NOUVELLE PARTIE</button>
+      <button class="btn-cash" id="cashBtn" disabled>💰 ENCAISSER</button>
+      <button style="background:#334155" id="revealBtn" disabled>👁 TOUT RÉVÉLER</button>
+    </div>
+
+    <div class="history">
+      <span id="statsGames">Parties : 0</span>
+      <span id="statsWins">Victoires : 0</span>
+      <span id="statsPnl">Bilan : +0.00</span>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      { mult: 1.23, good: 4 },
+      { mult: 1.54, good: 4 },
+      { mult: 1.93, good: 4 },
+      { mult: 2.41, good: 4 },
+      { mult: 4.02, good: 3 },
+      { mult: 6.71, good: 3 },
+      { mult: 11.18, good: 3 },
+      { mult: 27.92, good: 2 },
+      { mult: 69.93, good: 2 },
+      { mult: 349.68, good: 1 }
+    ];
+
+    let balance = 100, currentBet = 5, active = false, level = 0, board = [];
+    let games = 0, wins = 0, pnl = 0;
+
+    const gridEl = document.getElementById('grid');
+    const balanceEl = document.getElementById('balance');
+    const potentialEl = document.getElementById('potential');
+    const statusEl = document.getElementById('status');
+    const startBtn = document.getElementById('startBtn');
+    const cashBtn = document.getElementById('cashBtn');
+    const botBtn = document.getElementById('botBtn');
+    const revealBtn = document.getElementById('revealBtn');
+    const betInput = document.getElementById('betInput');
+    const appEl = document.getElementById('app');
+
+    function generateBoard() {
+      return LEVELS.map(l => {
+        const row = Array(5).fill(false);
+        let placed = 0;
+        while (placed < l.good) {
+          const idx = Math.floor(Math.random() * 5);
+          if (!row[idx]) { row[idx] = true; placed++; }
+        }
+        return row;
+      });
+    }
+
+    function renderGrid(revealAll = false) {
+      gridEl.innerHTML = '';
+      LEVELS.forEach((l, r) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'row' + (active && r === level ? ' active' : '') + (r < level ? ' passed' : '');
+        const m = document.createElement('div');
+        m.className = 'mult';
+        m.textContent = 'x' + l.mult.toFixed(2);
+        rowDiv.appendChild(m);
+
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          if (revealAll || (r < level && board.length)) {
+            cell.classList.add(board[r][c] ? 'good' : 'bad');
+            cell.textContent = board[r][c] ? '🍎' : '💀';
+          } else {
+            cell.textContent = '?';
+          }
+          cell.onclick = () => pickCell(r, c);
+          rowDiv.appendChild(cell);
+        }
+        gridEl.appendChild(rowDiv);
+      });
+    }
+
+    function updateStats() {
+      balanceEl.textContent = balance.toFixed(2);
+      document.getElementById('statsGames').textContent = `Parties : ${games}`;
+      document.getElementById('statsWins').textContent = `Victoires : ${wins}`;
+      document.getElementById('statsPnl').textContent = `Bilan : ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}`;
+    }
+
+    function startGame() {
+      currentBet = Math.max(1, parseFloat(betInput.value) || 1);
+      if (currentBet > balance) {
+        statusEl.textContent = "Solde insuffisant (recharge la page pour réinitialiser).";
+        return;
+      }
+      balance -= currentBet;
+      board = generateBoard();
+      active = true;
+      level = 0;
+      games++;
+      potentialEl.textContent = '0.00';
+      statusEl.textContent = `Palier 1/10 : ${LEVELS[0].good} bonnes pommes sur 5.`;
+      cashBtn.disabled = true;
+      botBtn.disabled = false;
+      revealBtn.disabled = false;
+      startBtn.disabled = true;
+      updateStats();
+      renderGrid();
+    }
+
+    function pickCell(r, c) {
+      if (!active || r !== level) return;
+      const isGood = board[r][c];
+      if (isGood) {
+        level++;
+        const pot = currentBet * LEVELS[level - 1].mult;
+        potentialEl.textContent = pot.toFixed(2);
+        cashBtn.disabled = false;
+        if (level === LEVELS.length) {
+          cashOut();
+        } else {
+          statusEl.textContent = `Bien joué ! Palier ${level + 1}/10 (${LEVELS[level].good}/5 bonnes).`;
+          renderGrid();
+        }
+      } else {
+        active = false;
+        pnl -= currentBet;
+        statusEl.textContent = `Perdu au palier ${level + 1} ! (-${currentBet.toFixed(2)})`;
+        potentialEl.textContent = '0.00';
+        appEl.classList.remove('shake');
+        void appEl.offsetWidth;
+        appEl.classList.add('shake');
+        endRound(true);
+      }
+    }
+
+    function cashOut() {
+      if (!active || level === 0) return;
+      const winAmount = currentBet * LEVELS[level - 1].mult;
+      balance += winAmount;
+      pnl += (winAmount - currentBet);
+      wins++;
+      active = false;
+      statusEl.textContent = `Encaissé ! +${winAmount.toFixed(2)} (x${LEVELS[level - 1].mult})`;
+      launchConfetti();
+      endRound(true);
+    }
+
+    function endRound(reveal) {
+      cashBtn.disabled = true;
+      botBtn.disabled = true;
+      revealBtn.disabled = true;
+      startBtn.disabled = false;
+      updateStats();
+      renderGrid(reveal);
+    }
+
+    botBtn.onclick = () => {
+      if (!active) return;
+      document.querySelectorAll('.cell.suggested').forEach(el => el.classList.remove('suggested'));
+      const guess = Math.floor(Math.random() * 5);
+      const target = document.querySelector(`.cell[data-r="${level}"][data-c="${guess}"]`);
+      if (target) {
+        target.classList.add('suggested');
+        statusEl.textContent = `Bot (aléatoire) suggère la case #${guess + 1} sur la ligne ${level + 1}.`;
+      }
+    };
+
+    revealBtn.onclick = () => {
+      if (!active) return;
+      active = false;
+      pnl -= currentBet;
+      statusEl.textContent = "Grille révélée (partie annulée/perdue).";
+      endRound(true);
+    };
+
+    startBtn.onclick = startGame;
+    cashBtn.onclick = cashOut;
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const particles = Array.from({ length: 80 }, () => ({
+        x: canvas.width / 2, y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 1) * 14,
+        color: ['#22c55e', '#38bdf8', '#f59e0b', '#e879f9'][Math.floor(Math.random() * 4)],
+        size: Math.random() * 6 + 4, life: 70
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life--;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        if (particles.some(p => p.life > 0)) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      frame();
+    }
+
+    renderGrid();
+  </script>
+</body>
+</html>
