@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09152b" />
   <title>Apple of Fortune — Simulateur Spectacle</title>
   <style>
     :root {
@@ -26,7 +27,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 14px;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
     }
     .app {
       width: 100%;
@@ -314,6 +319,14 @@
     </div>
   </div>
 
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    const telegramApp = window.Telegram?.WebApp;
+    telegramApp?.ready();
+    telegramApp?.expand();
+    telegramApp?.setHeaderColor?.('#09152b');
+    telegramApp?.setBackgroundColor?.('#060d1b');
+  </script>
   <script>
     const LEVELS = [
       { mult: 1.23, good: 4 },
